@@ -1,0 +1,34 @@
+{
+  "name": "@poolledger/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "db": "node scripts/local-db.mjs",
+    "dev": "node --env-file-if-exists=.env --watch src/index.js",
+    "start": "node --env-file-if-exists=.env src/index.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "csv-parse": "^7.0.3",
+    "express": "^5.3.0",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.6",
+    "multer": "^2.5.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "mongodb-memory-server-core": "^12.1.0",
+    "supertest": "^7.3.2",
+    "vitest": "^5.1.2"
+  },
+  "config": {
+    "mongodbMemoryServer": {
+      "downloadDir": "./.data/mongodb-binaries"
+    }
+  }
+}

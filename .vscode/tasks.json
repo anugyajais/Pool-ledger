@@ -1,0 +1,65 @@
+{
+  "version": "2.0.0",
+  "windows": {
+    "options": { "shell": { "executable": "cmd.exe", "args": ["/d", "/c"] } }
+  },
+  "tasks": [
+    {
+      "label": "1. Set up (first time only)",
+      "dependsOn": ["Install packages", "Create server/.env"],
+      "dependsOrder": "sequence",
+      "problemMatcher": []
+    },
+    {
+      "label": "2. Start PoolLedger",
+      "dependsOn": ["Start database", "Start API and website"],
+      "dependsOrder": "sequence",
+      "problemMatcher": []
+    },
+    {
+      "label": "3. Run tests",
+      "type": "shell",
+      "command": "npm test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Install packages",
+      "type": "shell",
+      "command": "npm install",
+      "hide": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Create server/.env",
+      "type": "shell",
+      "command": "npm run setup",
+      "hide": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Start database",
+      "type": "shell",
+      "command": "npm run db",
+      "hide": true,
+      "isBackground": true,
+      "presentation": { "panel": "dedicated" },
+      "problemMatcher": {
+        "pattern": { "regexp": "^__no_problems__$", "message": 0 },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "Starting MongoDB",
+          "endsPattern": "MongoDB is running|already in use"
+        }
+      }
+    },
+    {
+      "label": "Start API and website",
+      "type": "shell",
+      "command": "npm run dev",
+      "hide": true,
+      "isBackground": true,
+      "presentation": { "panel": "dedicated" },
+      "problemMatcher": []
+    }
+  ]
+}

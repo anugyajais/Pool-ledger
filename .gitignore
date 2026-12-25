@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+server/.data/
+*.log
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+!.vscode/tasks.json
+
+# Never commit real bank or UPI records. Only the made-up files in sample-data/ belong here.
+private-data/

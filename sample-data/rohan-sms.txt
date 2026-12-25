@@ -1,0 +1,2 @@
+Rs.1,200.00 debited from A/c XX9876 on 19-12-26 to VPA homefibre@demobank. UPI Ref 635310000201. -Demo Bank
+Rs.300.00 credited to A/c XX9876 on 20-12-26 from VPA meera@demobank. UPI Ref 635410000202. -Demo Bank
