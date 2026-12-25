@@ -7,7 +7,7 @@ const sample = (name) => readFileSync(new URL(`../../../sample-data/${name}`, im
 const HEADER = 'Date,Narration,Ref No,Debit,Credit';
 
 // Remove `.skip` when you start T1.
-describe.skip('T1: amounts', () => {
+describe('T1: amounts', () => {
   it.each([
     ['1350.00', 135000],
     ['2,400.00', 240000],
@@ -26,7 +26,7 @@ describe.skip('T1: amounts', () => {
   });
 });
 
-describe.skip('T1: bank CSV', () => {
+describe('T1: bank CSV', () => {
   it('reads the good rows of the sample and reports the bad one', () => {
     const { transactions, errors } = parseBankCsv(sample('asha-bank.csv'));
 
@@ -60,5 +60,31 @@ describe.skip('T1: bank CSV', () => {
 
   it('says which column is missing', () => {
     expect(() => parseBankCsv('Date,Narration,Debit,Credit\n18/12/2026,A,10,')).toThrow(/Ref No/);
+  });
+});
+
+// Cases agreed with Anugya when T1 was approved.
+describe('T1: agreed edge cases', () => {
+  it('checks where the commas are', () => {
+    expect(parseAmountToPaise('1,000,000')).toBe(100000000);
+    expect(parseAmountToPaise('12,34')).toBeNull();
+  });
+
+  it('reports a row with values past the last column', () => {
+    // An unquoted credit of 2,400.00 splits into "2" and "400.00". It must not be read as ₹2.
+    const text = [HEADER, '21/12/2026,A,1,,2,400.00', '21/12/2026,B,2,10,,'].join('\n');
+    const { transactions, errors } = parseBankCsv(text);
+    expect(errors.map((e) => e.line)).toEqual([2]);
+    // A trailing empty cell, which Excel sometimes adds, is fine.
+    expect(transactions).toHaveLength(1);
+  });
+
+  it('drops a reference that Excel turned into 6.3521E+11', () => {
+    const { transactions } = parseBankCsv(`${HEADER}\n18/12/2026,A,6.3521E+11,10,`);
+    expect(transactions[0].reference).toBeNull();
+  });
+
+  it('gives a clear message for an unclosed quote', () => {
+    expect(() => parseBankCsv(`${HEADER}\n18/12/2026,"A,1,10,`)).toThrow(/unclosed quote/);
   });
 });
