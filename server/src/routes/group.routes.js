@@ -6,7 +6,8 @@ import { expenseRouter } from './expense.routes.js';
 
 export const groupRouter = Router();
 
-// Every group route needs a login. Applied here, not to all of /api, so unknown routes still get 404.
+// Every group route needs a login. Applied here, not to all of /api, so unknown routes outside
+// /api/groups still get 404.
 groupRouter.use(requireAuth);
 
 groupRouter.post('/', create);

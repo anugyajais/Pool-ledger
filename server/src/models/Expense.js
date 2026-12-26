@@ -10,7 +10,8 @@ const shareSchema = new mongoose.Schema(
   { _id: false },
 );
 
-// No bank reference is stored here, so it can never be shown to the group.
+// No reference field is stored here, and the description has long numbers masked
+// (see expense.service.js), so a bank reference is never shown to the group.
 const expenseSchema = new mongoose.Schema({
   groupId: { type: ObjectId, ref: 'Group', required: true, index: true },
   // Unique: one payment can be shared once, even if two requests arrive together.

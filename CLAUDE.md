@@ -4,6 +4,7 @@ MERN app that imports bank CSV rows and UPI messages, finds duplicates, and spli
 
 ## Working style
 - This is a hiring assessment. Anugya must be able to explain every line, so prefer simple code, and explain the approach before writing it.
+- Do not add Co-Authored-By lines to commits. AI use is described in the README and `docs/AI_LOG.md`.
 - Do one task from the plan at a time. Do not add features that are outside the scope table.
 - Never edit an existing test just to make it pass. If a test looks wrong, say so.
 

@@ -5,6 +5,9 @@ import { splitEqually } from '../pipeline/split.js';
 import { AppError } from '../utils/AppError.js';
 import { isDuplicateKeyError } from '../utils/dbErrors.js';
 
+// Six or more digits in a row: a bank reference, an account number or a phone number.
+const LONG_NUMBER = /\d{6,}/g;
+
 const paymentNotFound = () => new AppError(404, 'NOT_FOUND', 'Payment not found.');
 const notShareable = () =>
   new AppError(409, 'NOT_SHAREABLE', 'Only a new payment you made (money out) can be shared, and only once.');
@@ -36,7 +39,9 @@ export async function shareTransaction(group, userId, { transactionId, memberIds
       groupId: group._id,
       transactionId: payment._id,
       paidBy: userId,
-      description: payment.description,
+      // A bank narration can repeat the reference or contain a phone-number UPI id. The group
+      // sees it with long numbers masked; the owner's own payment keeps the full text.
+      description: payment.description.replace(LONG_NUMBER, 'XXXX'),
       occurredOn: payment.occurredOn,
       amountPaise: payment.amountPaise,
       shares: splitEqually(payment.amountPaise, sharers),
@@ -71,7 +76,10 @@ function sharersInJoiningOrder(group, memberIds) {
   return groupMemberIds.filter((id) => chosen.has(id));
 }
 
-/** What the group sees. The bank reference is not stored on an expense, so it cannot appear here. */
+/**
+ * What the group sees. The reference field is not stored on an expense, and long numbers in the
+ * description are masked when it is created, so a bank reference cannot appear here.
+ */
 function toPublicExpense(expense) {
   return {
     id: expense.id,

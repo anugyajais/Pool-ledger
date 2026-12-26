@@ -106,6 +106,50 @@ After `settle.js` only: `Tests  4 failed | 103 passed (107)`. The four failures 
 
 (no problems)
 
-## Security review
+## Security review (end of the T5–T7 run)
 
-*(Added after the review at the end of the T5–T7 run; see below.)*
+After the T7 commit, the **Security Reviewer** (read-only) checked one question across T5–T7: *can anybody see or change another person's payments, or another group's data?*
+
+**Result: no way was found.** Overall risk is low. It confirmed, route by route:
+- every transaction query and update includes the logged-in user's `ownerId`;
+- someone else's payment always gets 404, never 409;
+- `duplicateOf` is populated only from the same owner;
+- every group sub-route (expenses, balances, settlements) runs behind `requireAuth` and calls `findGroupForMember` before reading the body;
+- everyone in a split or settlement must be a current member;
+- emails and the `reference` field never appear in group responses;
+- invalid ids get 404 before any query;
+- arrays and `{ $gt: ... }` objects are refused by Zod;
+- the test changes only removed `.skip`.
+
+Its two low findings and one comment, checked against the code:
+
+1. **A payer can record a settlement larger than they owe (low, a business rule, not a data leak).** Rohan could record "Rohan paid Asha ₹1,00,000" while owing ₹500, and Asha could not dispute or delete it. **This is real, but not changed:** `T5-T7.md` decided that "a payment may be larger than the current debt", and the tests require that both the payer and the receiver can record. The reviewer's suggested fix (refuse a payer's amount above their current debt, while a receiver can record any amount) would change that decision, so it is **for Anugya to decide**. A member could also run up others' shares by importing a made-up debit and splitting it; that is the same trust question.
+2. **The bank narration reached the group unchanged (low, fixed).** A real bank narration such as `UPI-SPICE HUB-635210000101-9876543210@ybl` repeats the reference and can contain a phone-number UPI id. The `reference` field was never shared, but the description was, which breaks T6's rule "never return the bank reference to the group". The sample files' narrations are clean, which is why no test caught it.
+   - **Fix:** when a payment is shared, every run of **6 or more digits** in the description is replaced with `XXXX` (`server/src/services/expense.service.js`, `LONG_NUMBER`). The group sees `UPI-SPICE HUB-XXXX-XXXX@ybl`, while the owner's own inbox keeps the full text.
+   - I did **not** remove `x@y` handles as the reviewer suggested, because an SMS payment's whole description is a UPI id (`homefibre@demobank`) and would become empty.
+   - **New test:** "T6: security review fixes" in `server/test/api/t6-expenses.test.js`. No existing test was changed. It failed before the fix (`expected 'UPI-SPICE HUB-635210000101-9876543210…' to be 'UPI-SPICE HUB-XXXX-XXXX@ybl'`) and passes after.
+   - **What it doesn't cover:** numbers shorter than 6 digits (such as a masked `XX1234`) stay visible, and expenses shared before this change keep their old description.
+3. **A comment in `group.routes.js` was slightly wrong** (a logged-out request to `/api/groups/<unknown>` gets 401, not 404). It now says unknown routes *outside* `/api/groups` get 404. I also updated the comments in `Expense.js` and `expense.service.js` that said a reference could "never" reach the group.
+
+Its notes that need no change: someone who joins sees the group's earlier expenses (by design); logout doesn't cancel the token (T4 report); `/join` has no rate limit, but codes have about 1.1 trillion combinations.
+
+**After the fix:**
+
+```
+> poolledger@0.1.0 test
+> npm run test --workspace server
+
+> @poolledger/server@0.1.0 test
+> vitest run
+
+ RUN  v5.1.2 D:/Frigga/server
+
+ Test Files  10 passed (10)
+      Tests  108 passed (108)
+   Start at  14:37:52
+   Duration  10.37s (tests 68%, import 30%, transform 2%)
+```
+
+`npm run lint`: `eslint .` with no problems.
+
+**These changes are not committed.** `T5-T7.md` says to stop after the review, so the fix, the new test, the comment changes and this section are left uncommitted for Anugya to look at: `server/src/services/expense.service.js`, `server/src/models/Expense.js`, `server/src/routes/group.routes.js`, `server/test/api/t6-expenses.test.js` and `docs/tasks/T7-report.md`.

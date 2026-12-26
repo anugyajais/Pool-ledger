@@ -92,3 +92,34 @@ describe('T6: shared expenses', () => {
     expect((await stranger.agent.get(`/api/groups/${group.id}/expenses`)).status).toBe(404);
   });
 });
+
+// Added after the security review at the end of T5–T7.
+describe('T6: security review fixes', () => {
+  useTestDatabase();
+  const app = createApp();
+
+  it('hides long numbers in a shared bank narration from the group', async () => {
+    const asha = await signUp(app, 'Asha');
+    const rohan = await signUp(app, 'Rohan');
+    const group = await makeGroup(asha, rohan);
+    // Real bank narrations often repeat the reference and a phone-number UPI id. These are made up.
+    const csv = [
+      'Date,Narration,Ref No,Debit,Credit',
+      '18/12/2026,UPI-SPICE HUB-635210000101-9876543210@ybl,635210000101,1350.00,',
+    ].join('\n');
+    await importCsv(asha, csv);
+    const [payment] = await inbox(asha, 'new');
+
+    const res = await asha.agent
+      .post(`/api/groups/${group.id}/expenses`)
+      .send({ transactionId: payment.id, memberIds: [asha.id, rohan.id] });
+    expect(res.status).toBe(201);
+    expect(res.body.expense.description).toBe('UPI-SPICE HUB-XXXX-XXXX@ybl');
+
+    const seen = JSON.stringify((await rohan.agent.get(`/api/groups/${group.id}/expenses`)).body);
+    expect(seen).not.toContain('635210000101');
+    expect(seen).not.toContain('9876543210');
+    // The owner still sees their own payment as it was imported.
+    expect((await inbox(asha, 'shared'))[0].description).toBe('UPI-SPICE HUB-635210000101-9876543210@ybl');
+  });
+});
