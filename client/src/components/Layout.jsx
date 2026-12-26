@@ -25,7 +25,7 @@ export default function Layout() {
     <div className="min-h-screen bg-stone-50 text-stone-900">
       <header className="border-b border-stone-200 bg-white">
         {/* Wraps onto two lines on a phone instead of scrolling sideways. */}
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:gap-x-6">
           <Link to="/" className="text-lg font-semibold text-teal-800">
             PoolLedger
           </Link>
@@ -43,7 +43,7 @@ export default function Layout() {
                 </NavLink>
               </nav>
               <div className="ml-auto flex min-w-0 items-center gap-3">
-                <span className="max-w-[9rem] truncate text-sm text-stone-700" title={user.name}>
+                <span className="max-w-[5.5rem] truncate sm:max-w-[9rem] text-sm text-stone-700" title={user.name}>
                   {user.name}
                 </span>
                 <Button variant="secondary" busy={leaving} busyText="Logging out…" onClick={handleLogout}>

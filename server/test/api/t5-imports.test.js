@@ -133,6 +133,16 @@ describe('T5: private inbox', () => {
     expect((await decide(asha, unsure.id, 'keep')).body.transaction.status).toBe('new');
   });
 
+  it('hides a kept payment again, but never one that matched nothing', async () => {
+    const asha = await ashaWithBothImports();
+    const [hidden] = await inbox(asha, 'duplicate');
+    await decide(asha, hidden.id, 'keep');
+    expect((await decide(asha, hidden.id, 'duplicate')).body.transaction.status).toBe('duplicate');
+
+    const unmatched = (await inbox(asha, 'new')).find((t) => t.duplicateOf === null);
+    expect((await decide(asha, unmatched.id, 'duplicate')).status).toBe(409);
+  });
+
   it('refuses a review of a payment that is not waiting for one', async () => {
     const asha = await ashaWithBothImports();
     const [fresh] = await inbox(asha, 'new');

@@ -54,7 +54,8 @@ function ShareForm({ payment, onClose, onShared }) {
 function ChooseGroupAndPeople({ payment, groups, onClose, onShared }) {
   const groupFieldId = useId();
   const peopleErrorId = useId();
-  const [groupId, setGroupId] = useState('');
+  // With only one group there is nothing to choose, so it is picked already.
+  const [groupId, setGroupId] = useState(groups.length === 1 ? groups[0].id : '');
   // null means "everyone in the group", which is what a new choice of group starts with.
   const [picked, setPicked] = useState(null);
   const [busy, setBusy] = useState(false);

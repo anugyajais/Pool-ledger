@@ -107,32 +107,32 @@ T1 to T7 already have tests: `server/test/spec` for the pipeline and `server/tes
 
 ### Friday night: tools and the core logic
 
-- [ ] **S1** Publish the repository to GitHub.
-- [ ] **S2** Run the setup task, then the start task. The page should say "Everything is connected".
-- [ ] **S3** Select the repository in CodeZero and get one answer from Claude Code through it.
-- [ ] **T1** Amounts and bank CSV: `money.js`, `parseCsv.js`
-- [ ] **T2** Messages: `parseSms.js` *(Code0 log 1)*
-- [ ] **T3** Duplicates: `dedupe.js` *(Code0 log 2)*
+- [x] **S1** Publish the repository to GitHub.
+- [x] **S2** Run the setup task, then the start task. The page should say "Everything is connected".
+- [x] **S3** Select the repository in CodeZero and get one answer from Claude Code through it.
+- [x] **T1** Amounts and bank CSV: `money.js`, `parseCsv.js`
+- [x] **T2** Messages: `parseSms.js` *(Code0 log 1)*
+- [x] **T3** Duplicates: `dedupe.js` *(Code0 log 2)*
 
 ### Saturday until mid-afternoon: the rest of the backend
 
-- [ ] **T4** Models, register/login, groups
-- [ ] **T5** Import routes, inbox, review *(Code0 log 3)*
-- [ ] **T6** Equal split: `split.js`, expense routes
-- [ ] **T7** Balances and suggested payments: `settle.js`, routes
+- [x] **T4** Models, register/login, groups
+- [x] **T5** Import routes, inbox, review *(Code0 log 3)*
+- [x] **T6** Equal split: `split.js`, expense routes
+- [x] **T7** Balances and suggested payments: `settle.js`, routes
 
 **Check:** import both of Asha's sample files. The result should match "Expected results" below.
 
 ### Saturday evening: the frontend
 
-- [ ] **T8** Login, register, group list, create and join
-- [ ] **T9** Import page, private inbox, side-by-side duplicate review *(Code0 log 4)*
-- [ ] **T10** Share and split form, balances, mark as paid
+- [x] **T8** Login, register, group list, create and join
+- [x] **T9** Import page, private inbox, side-by-side duplicate review *(Code0 log 4)*
+- [x] **T10** Share and split form, balances, mark as paid
 
 ### Sunday: finish and submit by noon
 
-- [ ] **T11** One API test for the full story, plus tests that a non-member and a stranger are blocked *(Code0 log 5)*
-- [ ] **T12** Loading, empty and error states, and a check at phone width
+- [x] **T11** One API test for the full story, plus tests that a non-member and a stranger are blocked *(Code0 log 5)*
+- [x] **T12** Loading, empty and error states, and a check at phone width
 - [ ] **T13** README, screenshots, AI log
 - [ ] **T14** Clone the public repository into a new folder and follow your own README. Then submit.
 

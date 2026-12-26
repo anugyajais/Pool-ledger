@@ -118,15 +118,16 @@ function GroupPage({ group, balances, suggestedPayments, expenses, onPaid }) {
             {expenses.map((expense) => {
               const myShare = expense.shares.find((share) => share.userId === user.id);
               return (
-                <li key={expense.id} className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 py-3">
-                  <div className="min-w-0 flex-1">
+                // On a phone the amounts go below the description, so long names are not cut in half.
+                <li key={expense.id} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                  <div className="min-w-0 sm:flex-1">
                     <p className="font-medium break-words">{expense.description || 'No description'}</p>
                     <p className="text-sm text-stone-600">
                       {formatDate(expense.occurredOn)} · Paid by {expense.paidBy === user.id ? 'you' : nameOf(expense.paidBy)}
                     </p>
                   </div>
-                  <div className="text-right">
-                    <Amount paise={expense.amountPaise} className="text-lg" />
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 text-right sm:block">
+                    <Amount paise={expense.amountPaise} className="order-last text-lg" />
                     <p className="text-sm text-stone-700">
                       {myShare ? (
                         <>

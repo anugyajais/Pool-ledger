@@ -179,21 +179,25 @@ function EmptyHint({ filter }) {
 }
 
 function PaymentRow({ payment, children }) {
+  // A duplicate explains what it matched, which needs the full width below.
+  const isDuplicate = payment.status === 'duplicate';
   return (
     <li className={cardClass}>
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+      {/* Phone: details, then buttons below. Wider screens: everything on one row, amount last. */}
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 sm:flex-nowrap">
         <div className="min-w-0 flex-1">
           <p className="font-medium break-words">{payment.description || 'No description'}</p>
           <p className="text-sm text-stone-600">
             {formatDate(payment.occurredOn)} · {sourceLabel(payment.source)}
           </p>
         </div>
-        <p className="text-right">
+        <p className="text-right sm:order-last sm:min-w-28">
           <Amount paise={payment.amountPaise} className="text-lg" />
           <span className="block text-sm text-stone-700">{directionLabel(payment.direction)}</span>
         </p>
+        {!isDuplicate && <div className="w-full sm:w-auto">{children}</div>}
       </div>
-      {children}
+      {isDuplicate && <div className="mt-3">{children}</div>}
     </li>
   );
 }
@@ -202,7 +206,7 @@ function PaymentRow({ payment, children }) {
 function PaymentActions({ payment, saving, setStatus, decide, share }) {
   if (payment.status === 'new') {
     return (
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 sm:justify-end">
         {/* Only money paid out can be shared; money received has no Share button. */}
         {payment.direction === 'debit' && (
           <Button disabled={saving} onClick={() => share(payment)}>
@@ -212,12 +216,18 @@ function PaymentActions({ payment, saving, setStatus, decide, share }) {
         <Button variant="secondary" busy={saving} onClick={() => setStatus(payment, 'personal', 'Marked as personal.')}>
           Personal
         </Button>
+        {/* A payment the person kept earlier can be hidden again, in case that was a mistake. */}
+        {payment.duplicateOf && (
+          <Button variant="secondary" disabled={saving} onClick={() => decide(payment, 'duplicate', 'Hidden as a duplicate.')}>
+            Hide as duplicate
+          </Button>
+        )}
       </div>
     );
   }
   if (payment.status === 'personal') {
     return (
-      <div className="mt-3">
+      <div className="flex sm:justify-end">
         <Button variant="secondary" busy={saving} onClick={() => setStatus(payment, 'new', 'Moved back to new.')}>
           Move back to new
         </Button>
@@ -226,7 +236,7 @@ function PaymentActions({ payment, saving, setStatus, decide, share }) {
   }
   if (payment.status === 'duplicate') {
     return (
-      <div className="mt-3 space-y-2 text-sm">
+      <div className="space-y-2 text-sm">
         {payment.duplicateOf && (
           <p className="break-words text-stone-700">
             Matched: {payment.duplicateOf.description || 'No description'}, {formatDate(payment.duplicateOf.occurredOn)},{' '}
@@ -240,6 +250,6 @@ function PaymentActions({ payment, saving, setStatus, decide, share }) {
       </div>
     );
   }
-  if (payment.status === 'shared') return <p className="mt-2 text-sm text-stone-700">Shared with a group.</p>;
+  if (payment.status === 'shared') return <p className="text-sm text-stone-700">Shared with a group.</p>;
   return null;
 }

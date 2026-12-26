@@ -82,7 +82,14 @@ function ImportForm({ title, help, example, button, send, onDone, children }) {
       <p className="text-sm text-stone-700">{help}</p>
       <div>
         <p className="text-sm font-medium text-stone-800">Example</p>
-        <pre className="mt-1 rounded bg-stone-100 p-2 text-xs break-all whitespace-pre-wrap text-stone-800">{example}</pre>
+        {/* Lines are never broken: the box scrolls sideways instead. tabIndex lets the keyboard scroll it. */}
+        <pre
+          tabIndex={0}
+          aria-label={`Example for: ${title}`}
+          className="mt-1 overflow-x-auto rounded bg-stone-100 p-2 text-xs text-stone-800"
+        >
+          {example}
+        </pre>
       </div>
       {children(fieldErrorsFrom(error))}
       <FormError error={error} />

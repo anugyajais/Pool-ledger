@@ -49,13 +49,11 @@ describe('T11: the full story from docs/PLAN.md', () => {
     const personal = await asha.agent.patch(`/api/transactions/${cab.id}`).send({ status: 'personal' });
     expect(personal.body.transaction.status).toBe('personal');
 
-    // She brings back the dinner message that was hidden automatically.
-    // T11.md also asks to hide it again here. The API cannot do that yet (a kept payment is "new",
-    // and a review only accepts unsure or hidden payments), so that step is left out of this commit.
-    // See "Bug found" in docs/tasks/T11-report.md.
+    // She brings back the dinner message that was hidden automatically, then hides it again.
     const hidden = (await inbox(asha, 'duplicate')).find((t) => t.duplicateReason === 'same_reference');
     expect(hidden.description).toBe('spicehub@demobank');
     expect((await review(asha, hidden.id, 'keep')).body.transaction.status).toBe('new');
+    expect((await review(asha, hidden.id, 'duplicate')).body.transaction.status).toBe('duplicate');
 
     // They share the four bills equally between Asha, Rohan and Meera.
     async function share(person, words) {

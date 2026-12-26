@@ -5,8 +5,10 @@ import { AppError } from '../utils/AppError.js';
 const transactionNotFound = () => new AppError(404, 'NOT_FOUND', 'Payment not found.');
 
 // Which statuses each change may start from.
-const REVIEWABLE = ['needs_review', 'duplicate']; // also lets the user bring back a payment hidden automatically
-const PATCH_FROM = { personal: ['new'], new: ['personal'] };
+const REVIEWABLE = { status: { $in: ['needs_review', 'duplicate'] } }; // also lets the user bring back a payment hidden automatically
+// Undoes "keep": a new payment can be hidden again, but only if it once matched an earlier payment.
+const KEPT_DUPLICATE = { status: 'new', duplicateOf: { $ne: null } };
+const PATCH_FROM = { personal: { status: 'new' }, new: { status: 'personal' } };
 
 /** The private inbox: only the logged-in person's payments, newest first. */
 export async function listTransactions(ownerId, status) {
@@ -19,7 +21,8 @@ export async function listTransactions(ownerId, status) {
 
 /** decision "duplicate" hides the payment; "keep" makes it a normal new payment. */
 export function reviewTransaction(ownerId, transactionId, decision) {
-  return changeStatus(ownerId, transactionId, REVIEWABLE, decision === 'duplicate' ? 'duplicate' : 'new');
+  if (decision === 'keep') return changeStatus(ownerId, transactionId, REVIEWABLE, 'new');
+  return changeStatus(ownerId, transactionId, { $or: [REVIEWABLE, KEPT_DUPLICATE] }, 'duplicate');
 }
 
 /** Only personal <-> new. An unsure payment cannot skip its review this way. */
@@ -35,7 +38,7 @@ async function changeStatus(ownerId, transactionId, allowedFrom, newStatus) {
   if (!mongoose.isValidObjectId(transactionId)) throw transactionNotFound();
 
   const updated = await Transaction.findOneAndUpdate(
-    { _id: transactionId, ownerId, status: { $in: allowedFrom } },
+    { _id: transactionId, ownerId, ...allowedFrom },
     { status: newStatus },
     { returnDocument: 'after' },
   ).populate(duplicateOfFor(ownerId));
