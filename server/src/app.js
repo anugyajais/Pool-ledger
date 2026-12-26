@@ -2,6 +2,8 @@ import cookieParser from 'cookie-parser';
 import express from 'express';
 import helmet from 'helmet';
 import { errorHandler, notFound } from './middleware/errors.js';
+import { authRouter } from './routes/auth.routes.js';
+import { groupRouter } from './routes/group.routes.js';
 import { healthRouter } from './routes/health.routes.js';
 
 /** Builds the app without starting it, so tests can use it without opening a port. */
@@ -13,6 +15,9 @@ export function createApp() {
   app.use(cookieParser());
 
   app.use('/api/health', healthRouter);
+  // Each protected router applies the login check itself, so an unknown route still gets 404, not 401.
+  app.use('/api/auth', authRouter);
+  app.use('/api/groups', groupRouter);
 
   app.use(notFound);
   app.use(errorHandler);

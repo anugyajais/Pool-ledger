@@ -5,7 +5,7 @@ import { makeGroup, signUp } from '../helpers/people.js';
 import { useTestDatabase } from '../helpers/testDatabase.js';
 
 // Remove `.skip` when you start T4.
-describe.skip('T4: accounts', () => {
+describe('T4: accounts', () => {
   useTestDatabase();
   const app = createApp();
   const asha = { name: 'Asha', email: 'Asha@Example.com', password: 'correct-horse' };
@@ -76,7 +76,7 @@ describe.skip('T4: accounts', () => {
   });
 });
 
-describe.skip('T4: groups', () => {
+describe('T4: groups', () => {
   useTestDatabase();
   const app = createApp();
 
