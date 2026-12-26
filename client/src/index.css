@@ -1,1 +1,7 @@
 @import "tailwindcss";
+
+/* A clear focus outline on every control, so the keyboard position is always visible. */
+:focus-visible {
+  outline: 2px solid var(--color-teal-700);
+  outline-offset: 2px;
+}

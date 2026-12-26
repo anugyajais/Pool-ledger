@@ -8,6 +8,17 @@ export class ApiError extends Error {
   }
 }
 
+let onLoggedOut = null;
+
+/**
+ * The auth context registers a function here. Whenever a request finds the login gone
+ * (401 NOT_LOGGED_IN), it runs, so the user is logged out and sent to the login page.
+ * A wrong password at login is a different code and does not trigger it.
+ */
+export function setLoggedOutHandler(handler) {
+  onLoggedOut = handler;
+}
+
 /** Calls the API and returns the JSON body. Throws ApiError with a message that is safe to show. */
 export async function api(path, { method = 'GET', body } = {}) {
   const isForm = body instanceof FormData;
@@ -25,8 +36,11 @@ export async function api(path, { method = 'GET', body } = {}) {
 
   const data = await res.json().catch(() => null);
   if (!res.ok) {
-    if (data?.error) throw new ApiError(res.status, data.error);
-    throw new ApiError(res.status, { message: 'The server is not available. Is the API running?' });
+    const error = data?.error
+      ? new ApiError(res.status, data.error)
+      : new ApiError(res.status, { message: 'The server is not available. Is the API running?' });
+    if (error.status === 401 && error.code === 'NOT_LOGGED_IN') onLoggedOut?.();
+    throw error;
   }
   return data;
 }
