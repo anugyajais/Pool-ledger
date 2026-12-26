@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { PaymentDetails, directionLabel, reasonLabel, sourceLabel } from '../components/Payment.jsx';
 import PrivacyNote from '../components/PrivacyNote.jsx';
+import ShareDialog from '../components/ShareDialog.jsx';
 import { Amount, Button, FormError, LoadState, Notice, PageTitle, cardClass } from '../components/ui.jsx';
 import { api } from '../lib/api.js';
 import { formatDate } from '../lib/format.js';
@@ -23,6 +24,15 @@ export default function Inbox() {
   const [savingId, setSavingId] = useState(null);
   const [message, setMessage] = useState('');
   const [error, setError] = useState(null);
+  const [sharing, setSharing] = useState(null); // the payment whose Share dialog is open
+
+  function handleShared(groupName) {
+    setSharing(null);
+    setError(null);
+    setMessage(`Shared with ${groupName}.`);
+    review.refresh();
+    list.refresh();
+  }
 
   /** Sends one change, then loads both lists again from the server instead of guessing the new state. */
   async function act(paymentId, request, doneMessage) {
@@ -32,12 +42,13 @@ export default function Inbox() {
     try {
       await request();
       setMessage(doneMessage);
-      review.refresh();
-      list.refresh();
     } catch (err) {
       setError(err);
     } finally {
       setSavingId(null);
+      // Load again even after a failure (for example a 409), so the lists match the server.
+      review.refresh();
+      list.refresh();
     }
   }
 
@@ -139,6 +150,7 @@ export default function Inbox() {
                       saving={savingId === payment.id}
                       setStatus={setStatus}
                       decide={decide}
+                      share={setSharing}
                     />
                   </PaymentRow>
                 ))}
@@ -147,6 +159,8 @@ export default function Inbox() {
           </LoadState>
         </div>
       </section>
+
+      <ShareDialog payment={sharing} onClose={() => setSharing(null)} onShared={handleShared} />
     </>
   );
 }
@@ -185,10 +199,16 @@ function PaymentRow({ payment, children }) {
 }
 
 /** The buttons for one payment, which depend on its status and direction. */
-function PaymentActions({ payment, saving, setStatus, decide }) {
+function PaymentActions({ payment, saving, setStatus, decide, share }) {
   if (payment.status === 'new') {
     return (
       <div className="mt-3 flex flex-wrap gap-2">
+        {/* Only money paid out can be shared; money received has no Share button. */}
+        {payment.direction === 'debit' && (
+          <Button disabled={saving} onClick={() => share(payment)}>
+            Share
+          </Button>
+        )}
         <Button variant="secondary" busy={saving} onClick={() => setStatus(payment, 'personal', 'Marked as personal.')}>
           Personal
         </Button>
