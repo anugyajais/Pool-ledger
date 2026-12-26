@@ -103,7 +103,7 @@ Errors always look like `{ "error": { "code", "message", "details" } }`.
 
 ## Tasks
 
-Each pipeline task already has tests in `server/test/spec`. Remove `.skip`, watch them fail, then write the code until they pass. Commit after every task.
+T1 to T7 already have tests: `server/test/spec` for the pipeline and `server/test/api` for the routes, which also show the exact responses. Remove `.skip`, watch them fail, then write the code until they pass. Commit after every task.
 
 ### Friday night: tools and the core logic
 

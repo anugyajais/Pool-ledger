@@ -10,6 +10,8 @@ export function useTestDatabase() {
   beforeAll(async () => {
     mongo = await MongoMemoryServer.create();
     await connectDatabase(mongo.getUri('poolledger-test'));
+    // Wait for the unique indexes, because some tests depend on them.
+    await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
   });
 
   afterEach(async () => {

@@ -5,7 +5,7 @@ MERN app that imports bank CSV rows and UPI messages, finds duplicates, and spli
 ## Working style
 - This is a hiring assessment. Anugya must be able to explain every line, so prefer simple code, and explain the approach before writing it.
 - Do one task from the plan at a time. Do not add features that are outside the scope table.
-- Never edit a test in `server/test/spec` just to make it pass. If a test looks wrong, say so.
+- Never edit an existing test just to make it pass. If a test looks wrong, say so.
 
 ## Commands
 - `npm run db`: local MongoDB. `npm run dev`: API on 4000 and web on 5173.

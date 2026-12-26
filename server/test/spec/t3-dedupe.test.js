@@ -15,7 +15,7 @@ const saved = (id, changes) => ({ id, ...tx(changes) });
 const fromSms = (changes) => tx({ source: 'sms', batchId: 'sms-batch', ...changes });
 
 // Remove `.skip` when you start T3.
-describe.skip('T3: duplicate rules', () => {
+describe('T3: duplicate rules', () => {
   it('is unique when there is nothing to compare with', () => {
     expect(classifyTransaction(tx(), [])).toEqual({ result: 'unique' });
   });
@@ -85,6 +85,22 @@ describe.skip('T3: duplicate rules', () => {
     expect(classifyTransaction(fromSms({ reference: '111' }), existing)).toMatchObject({
       result: 'duplicate',
       matchId: 'sure',
+    });
+  });
+});
+
+// Cases agreed with Anugya when T3 was approved.
+describe('T3: agreed edge cases', () => {
+  it('skips payments already marked as duplicates', () => {
+    const hidden = saved('hidden', { reference: '111', status: 'duplicate' });
+    const candidate = fromSms({ reference: '111' });
+
+    expect(classifyTransaction(candidate, [hidden])).toEqual({ result: 'unique' });
+    // With the original present, the match points at the original, not at its hidden copy.
+    expect(classifyTransaction(candidate, [hidden, saved('original', { reference: '111' })])).toEqual({
+      result: 'duplicate',
+      matchId: 'original',
+      reason: 'same_reference',
     });
   });
 });

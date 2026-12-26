@@ -36,7 +36,7 @@ MongoDB with Mongoose, Express 5, React 19 with Vite and Tailwind CSS, Node.js, 
 
 ## AI tools
 
-The scope, project setup, pipeline tests and task briefs were prepared with Claude. Work done with the Code0 VS Code extension is recorded in [docs/AI_LOG.md](docs/AI_LOG.md).
+The scope, project setup, task briefs and most of the tests were prepared with Claude. Work done with the Code0 VS Code extension is recorded in [docs/AI_LOG.md](docs/AI_LOG.md).
 
 <!--
 Before submitting, add:
