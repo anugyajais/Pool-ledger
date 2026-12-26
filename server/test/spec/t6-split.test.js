@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { splitEqually } from '../../src/pipeline/split.js';
 
 // Remove `.skip` when you start T6.
-describe.skip('T6: equal split', () => {
+describe('T6: equal split', () => {
   it('gives leftover paise to the first members', () => {
     expect(splitEqually(10000, ['a', 'b', 'c'])).toEqual([
       { userId: 'a', sharePaise: 3334 },

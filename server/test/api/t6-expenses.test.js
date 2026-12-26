@@ -4,7 +4,7 @@ import { importCsv, inbox, makeGroup, sample, signUp } from '../helpers/people.j
 import { useTestDatabase } from '../helpers/testDatabase.js';
 
 // Remove `.skip` when you start T6.
-describe.skip('T6: shared expenses', () => {
+describe('T6: shared expenses', () => {
   useTestDatabase();
   const app = createApp();
 

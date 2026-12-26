@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { create, join, list, view } from '../controllers/group.controller.js';
 import { requireAuth } from '../middleware/requireAuth.js';
+import { expenseRouter } from './expense.routes.js';
 
 export const groupRouter = Router();
 
@@ -11,3 +12,4 @@ groupRouter.post('/', create);
 groupRouter.get('/', list);
 groupRouter.post('/join', join); // before /:id, so "join" is never read as a group id
 groupRouter.get('/:id', view);
+groupRouter.use('/:id/expenses', expenseRouter);
