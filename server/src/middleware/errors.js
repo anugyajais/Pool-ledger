@@ -1,3 +1,4 @@
+import multer from 'multer';
 import { ZodError } from 'zod';
 import { AppError } from '../utils/AppError.js';
 
@@ -24,6 +25,13 @@ function describeError(err) {
       message: 'Please check the highlighted fields.',
       details: err.issues.map((issue) => ({ field: issue.path.join('.'), message: issue.message })),
     };
+  }
+
+  if (err instanceof multer.MulterError) {
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      return { status: 413, code: 'TOO_LARGE', message: 'The file is larger than 1 MB.' };
+    }
+    return { status: 400, code: 'INVALID_UPLOAD', message: 'Upload one CSV file in the "file" field.' };
   }
 
   if (err.type === 'entity.parse.failed') {

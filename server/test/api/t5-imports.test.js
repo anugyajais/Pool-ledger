@@ -6,7 +6,7 @@ import { useTestDatabase } from '../helpers/testDatabase.js';
 const HEADER = 'Date,Narration,Ref No,Debit,Credit';
 
 // Remove `.skip` when you start T5.
-describe.skip('T5: imports', () => {
+describe('T5: imports', () => {
   useTestDatabase();
   const app = createApp();
 
@@ -96,7 +96,7 @@ describe.skip('T5: imports', () => {
   });
 });
 
-describe.skip('T5: private inbox', () => {
+describe('T5: private inbox', () => {
   useTestDatabase();
   const app = createApp();
 
