@@ -21,7 +21,7 @@ const SAMPLE = [
 ];
 
 // Remove `.skip` when you start T7.
-describe.skip('T7: balances', () => {
+describe('T7: balances', () => {
   it('works out who is owed and who owes', () => {
     expect(computeBalances(MEMBERS, SAMPLE, [])).toEqual({ asha: 268366, rohan: -74183, meera: -194183 });
   });
@@ -36,7 +36,7 @@ describe.skip('T7: balances', () => {
   });
 });
 
-describe.skip('T7: suggested payments', () => {
+describe('T7: suggested payments', () => {
   it('settles the sample group in two payments', () => {
     expect(suggestPayments({ asha: 268366, rohan: -74183, meera: -194183 })).toEqual([
       { from: 'meera', to: 'asha', amountPaise: 194183 },

@@ -4,7 +4,7 @@ import { importCsv, importSms, inbox, makeGroup, sample, signUp } from '../helpe
 import { useTestDatabase } from '../helpers/testDatabase.js';
 
 // Remove `.skip` when you start T7.
-describe.skip('T7: balances and payments', () => {
+describe('T7: balances and payments', () => {
   useTestDatabase();
   const app = createApp();
 
