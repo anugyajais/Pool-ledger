@@ -161,13 +161,3 @@ Suggested payments: Meera pays Asha ₹1,941.83, and Rohan pays Asha ₹741.83.
 ## Working with CodeZero
 
 Each task has a short brief in `docs/tasks`. CodeZero reads the brief, explains its plan, waits for approval, writes the code and leaves a report next to the brief. Fill in `docs/AI_LOG.md` straight after each logged task.
-
-## Questions to be ready for
-
-1. Why store paise instead of rupees?
-2. Why are two ₹20 payments in one statement not duplicates?
-3. What happens if someone clicks "Share" twice quickly?
-4. Why doesn't the suggested payment list always have the fewest payments?
-5. How do you stop one flatmate from seeing another's bank payments?
-6. What would you change to support a second bank?
-7. Where did the AI get something wrong, and how did you notice?
